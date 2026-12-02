@@ -1,3 +1,5 @@
+# AI-generated with OpenAI Codex: validation-result comparison tables,
+# learning-curve plots, and per-class comparison outputs in this module.
 """Compare follow-up validation runs with the preserved original CNN baseline."""
 from __future__ import annotations
 
