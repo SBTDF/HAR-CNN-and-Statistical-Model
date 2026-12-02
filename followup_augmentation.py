@@ -1,3 +1,5 @@
+# AI-generated with OpenAI Codex: augmentation transform definitions and
+# the fitting-image inspection gallery in this module.
 """Training-only image augmentation and an inspection gallery from fitting images."""
 from __future__ import annotations
 

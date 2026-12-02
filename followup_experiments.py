@@ -1,3 +1,5 @@
+# AI-generated with OpenAI Codex: the experiment orchestration and
+# validation-only checkpoint-selection implementation in this module.
 """Controlled validation-only ResNet-18 generalization experiments.
 
 Run `python followup_experiments.py --id mild_aug_42 --augmentation mild`.
