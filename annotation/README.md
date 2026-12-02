@@ -1,0 +1,9 @@
+# Established best-effort test annotations
+
+The supplied test Parquet contains 5,400 images, and its source `labels` field contains placeholder zeros. `test_manual_labels.csv` is the established reference used in this project: exactly one `test_index,manual_label` row for each image in Parquet order, indexed 0 through 5,399. `test_annotation_manifest.csv` preserves the same labels with review status and notes. These files were copied unchanged from the completed labeling pass; this project did not relabel the images. `results/data_protocol.json` records SHA-256 hashes of the test Parquet and label CSV to identify the exact files used.
+
+The assistant reviewed numbered contact sheets covering all 5,400 images. The first 25 were labeled without model hints. For the remaining 5,375, a frozen ImageNet ResNet-18 embedding plus logistic-regression model supplied suggestions from a previous labeled-data fit. The assistant accepted or corrected each suggestion in one visual pass; 1,251 final labels differed from the suggestion. There was no independent second annotator or adjudication.
+
+Of the final labels, **4,914** are marked `single_pass` and **486** are marked `uncertain`. Uncertainty includes ambiguous or multiple visible actions, unclear images, and images that fit none of the 15 classes well. These annotations are used as the requested fixed test reference, but agreement with them is **not independently verified accuracy or ground truth**. In particular, a ResNet-based model could benefit from confirmation bias in the annotation process.
+
+The full 5,400-image test comparison keeps every index. A separately labeled overlap-screened comparison excludes 131 exact or pHash-near training matches; it does not replace the full-set result. The raw test images are available locally in `data/test.parquet` and are excluded from the ZIP to keep it manageable. Use `download_test_for_annotation.py` to obtain them when reproducing from the ZIP.

@@ -1,0 +1,5 @@
+{
+    "checkpoints/final_svm.joblib":  "570bd937ae05ad80eeca32a1ec2f91d129f3a8e58bcb51fe04a5d215e0e10131",
+    "results/svm_grid.csv":  "9dd7387ff36cd4e1a70f1c60503612349c5d3673d1698b58f6327c7fc75067ce",
+    "results/svm_results.json":  "f8082c60518b6e192049c701d02b469a1cb96a774ac5ea14788ab678bf1b1928"
+}

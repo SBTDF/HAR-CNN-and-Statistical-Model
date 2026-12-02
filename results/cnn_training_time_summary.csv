@@ -1,0 +1,6 @@
+experiment_id,stage,completed_epochs,total_elapsed_seconds
+cnn_grid_0,layer4_finetune,15,172.86162859999604
+cnn_grid_1,layer4_finetune,15,181.29009620000215
+cnn_grid_2,layer4_finetune,15,180.66054509999958
+cnn_grid_3,layer4_finetune,15,185.71198519999598
+cnn_warmup,head_warmup,3,0.41639570000052106

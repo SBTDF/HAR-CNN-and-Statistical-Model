@@ -1,0 +1,18 @@
+{
+  "source_rows": 12600,
+  "valid_rows": 12600,
+  "corrupt_rows": 0,
+  "mode_counts": {
+    "RGB": 12600
+  },
+  "width_min": 84,
+  "width_max": 478,
+  "height_min": 84,
+  "height_max": 318,
+  "distinct_image_sizes": 542,
+  "exact_duplicate_extra_images": 111,
+  "near_duplicate_group_merges": 38,
+  "duplicate_groups": 145,
+  "max_group_size": 3,
+  "mixed_label_groups": 0
+}

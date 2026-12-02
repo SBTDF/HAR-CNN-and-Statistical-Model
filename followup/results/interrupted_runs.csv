@@ -1,0 +1,2 @@
+experiment_id,status,completed_epochs,best_completed_epoch,best_completed_validation_macro_f1,reason,test_evaluated
+mild_dropout05_wd0_42,interrupted_resource_constraint,11,8,0.7468951805022266,"GPU sustained 87-88 C; epoch time rose from about 42 seconds to 486 seconds, making further search and matched-seed repeats impractical in this session",false

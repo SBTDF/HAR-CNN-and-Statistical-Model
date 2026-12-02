@@ -1,0 +1,6 @@
+experiment_id,validation_n,validation_accuracy,validation_macro_f1,checkpoint
+cnn_warmup,2520,0.6253968253968254,0.628390896035921,checkpoints\warmup.pt
+cnn_grid_0,2520,0.6988095238095238,0.7005733839288794,checkpoints\cnn_grid_0_best.pt
+cnn_grid_1,2520,0.6976190476190476,0.6994567358459644,checkpoints\cnn_grid_1_best.pt
+cnn_grid_2,2520,0.7345238095238096,0.7355615952760797,checkpoints\cnn_grid_2_best.pt
+cnn_grid_3,2520,0.7345238095238096,0.7353669932138851,checkpoints\cnn_grid_3_best.pt

@@ -1,0 +1,30 @@
+[
+  {
+    "experiment_id": "cnn_grid_0",
+    "head_lr": 0.001,
+    "backbone_lr": 0.0001,
+    "weight_decay": 0,
+    "planned_epochs": 15
+  },
+  {
+    "experiment_id": "cnn_grid_1",
+    "head_lr": 0.001,
+    "backbone_lr": 0.0001,
+    "weight_decay": 0.0001,
+    "planned_epochs": 15
+  },
+  {
+    "experiment_id": "cnn_grid_2",
+    "head_lr": 0.01,
+    "backbone_lr": 0.001,
+    "weight_decay": 0,
+    "planned_epochs": 15
+  },
+  {
+    "experiment_id": "cnn_grid_3",
+    "head_lr": 0.01,
+    "backbone_lr": 0.001,
+    "weight_decay": 0.0001,
+    "planned_epochs": 15
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "baseline_validation_n": 2520,
+  "baseline_validation_accuracy": 0.7345238095238096,
+  "baseline_validation_macro_f1": 0.7355615952760797,
+  "baseline_best_epoch": 8,
+  "baseline_head_lr": 0.01,
+  "baseline_backbone_lr": 0.001,
+  "baseline_weight_decay": 0.0,
+  "source_file_sha256": {
+    "results/split_indices.csv": "17a89e4fca0179ffac5cf54094584d3e1de3179ad1a1c89e279853734112e1b4",
+    "results/cnn_epoch_logs.csv": "278bef80aea163bec8ada7fb6f6d580a1f0e771ca5e812bc29a8f03bcddd1d6b",
+    "results/cnn_configuration_results.csv": "e533a6b8079e137efe5cac9a8f755e885a84ced2c13cb1ebd0e3711fe2c514e0",
+    "checkpoints/warmup.pt": "6a11eb7bb0c6e815da78ac9a1972665997066f2a0dc083b8aeac6e0b68aa19f1",
+    "checkpoints/cnn_grid_2_best.pt": "2a322aa6f29995d5aa2f44949bf3e7e2d38ffa1181c4acedc2e69f4081ea99f3",
+    "checkpoints/final_cnn.pt": "84ca1ecd7b19bc679474c8cdfa9164bb5e38398372d68c02ba9b7cc4a74058d5",
+    "annotation/test_manual_labels.csv": "d10254c2602584d36d1470593436da83472b6e3963124d893df171e31c1ca52b",
+    "HAR_CNN_and_Statistical_Model.zip": "9b191376052092f901307ad35ef2188f8f159587d23029530721e0e6dc66ba00"
+  },
+  "test_policy": "No test images, annotations, or scores used during follow-up tuning. Hash recorded for preservation only."
+}

@@ -1,0 +1,13 @@
+model,stage,n,accuracy,macro_f1,reference_source,model_artifact
+Most-frequent dummy,final_train,12600,0.06666666666666667,0.008333333333333333,original labeled training images,dummy fitted on all 12600 training images
+Most-frequent dummy,validation,2520,0.06666666666666667,0.008333333333333333,original labeled training images,dummy fitted on fitting partition
+Most-frequent dummy,test_full,5400,0.06555555555555556,0.008202989224887035,established model-assisted test annotation,dummy fitted on all 12600 training images
+HOG + linear SVM,final_train,12600,0.5207936507936508,0.5180114095984111,original labeled training images,checkpoints/final_svm.joblib
+HOG + linear SVM,validation,2520,0.251984126984127,0.2479942997295686,original labeled training images,selected fitting-partition model
+HOG + linear SVM,test_full,5400,0.2544444444444444,0.24916024769951628,established model-assisted test annotation,checkpoints/final_svm.joblib
+HOG + linear SVM,test_overlap_excluded,5269,0.247295501992788,0.24231454739004976,established model-assisted test annotation,checkpoints/final_svm.joblib
+ResNet-18 head warm-up,validation,2520,0.6253968253968254,0.628390896035921,original labeled training images,checkpoints/warmup.pt
+ResNet-18 layer4 fine-tuned,validation,2520,0.7345238095238096,0.7355615952760797,original labeled training images,checkpoints/cnn_grid_2_best.pt
+ResNet-18 layer4 fine-tuned,final_train,12600,1.0,1.0,original labeled training images,checkpoints/final_cnn.pt
+ResNet-18 layer4 fine-tuned,test_full,5400,0.7516666666666667,0.7494527736864782,established model-assisted test annotation,checkpoints/final_cnn.pt
+ResNet-18 layer4 fine-tuned,test_overlap_excluded,5269,0.7492882899981022,0.7481339817499099,established model-assisted test annotation,checkpoints/final_cnn.pt

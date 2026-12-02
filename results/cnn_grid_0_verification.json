@@ -1,0 +1,11 @@
+{
+  "experiment_id": "cnn_grid_0",
+  "trainable_parameters": 8401423,
+  "layer4_gradient_nonzero": true,
+  "layer4_conv_changed": true,
+  "head_changed": true,
+  "earlier_conv_unchanged": true,
+  "batchnorm_running_mean_unchanged": true,
+  "validation_weights_unchanged": true,
+  "validation_running_statistics_unchanged": true
+}

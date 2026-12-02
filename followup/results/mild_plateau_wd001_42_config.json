@@ -1,0 +1,15 @@
+{
+  "experiment_id": "mild_plateau_wd001_42",
+  "seed": 42,
+  "augmentation": "mild",
+  "head_lr": 0.01,
+  "backbone_lr": 0.001,
+  "weight_decay": 0.001,
+  "dropout": 0.0,
+  "schedule": "plateau",
+  "max_epochs": 25,
+  "patience": 5,
+  "batch_size": 32,
+  "validation_preprocessing": "ResNet18_Weights.IMAGENET1K_V1.transforms()",
+  "fit_evaluation_preprocessing": "same deterministic transform as validation"
+}

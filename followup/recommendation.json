@@ -1,0 +1,10 @@
+{
+  "status": "completed_resource_limited_followup",
+  "selected_followup_experiment": "mild_combo_dropout05_42",
+  "selected_followup_checkpoint": "followup/checkpoints/mild_combo_dropout05_42_best.pt",
+  "replace_original_final_cnn": false,
+  "best_seed_42_validation_accuracy": 0.7690476190476191,
+  "best_seed_42_validation_macro_f1": 0.7697753476788638,
+  "reason": "Seed-42 validation macro-F1 improved over the preserved original by 0.0342, but the GPU thermal slowdown prevented matched-seed repeats. Keep the original final model until the new setting is replicated, refitted on all labeled training images, and evaluated once on the fixed test reference.",
+  "test_evaluated_in_followup": false
+}

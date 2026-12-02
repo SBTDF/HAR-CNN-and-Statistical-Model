@@ -1,0 +1,16 @@
+{
+  "rows": 12600,
+  "shape_per_image": [
+    256,
+    14,
+    14
+  ],
+  "verification_images": 32,
+  "max_absolute_feature_error": 0.0,
+  "max_absolute_logit_error": 0.0,
+  "argmax_predictions_equal": true,
+  "feature_error_limit": 0.001,
+  "logit_error_limit": 0.005,
+  "earlier_layers_frozen": true,
+  "batchnorm_running_statistics_fixed": true
+}

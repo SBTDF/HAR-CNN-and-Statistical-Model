@@ -1,0 +1,3 @@
+model,selected_C,head_lr,backbone_lr,weight_decay,selected_fine_tune_epochs,validation_macro_f1
+HOG + linear SVM,0.01,,,,,0.2479942997295686
+ResNet-18 layer4 fine-tuned,,0.01,0.001,0.0,8.0,0.7355615952760797

@@ -1,0 +1,45 @@
+{
+  "seed": 42,
+  "class_mapping": {
+    "calling": 0,
+    "clapping": 1,
+    "cycling": 2,
+    "dancing": 3,
+    "drinking": 4,
+    "eating": 5,
+    "fighting": 6,
+    "hugging": 7,
+    "laughing": 8,
+    "listening_to_music": 9,
+    "running": 10,
+    "sitting": 11,
+    "sleeping": 12,
+    "texting": 13,
+    "using_laptop": 14
+  },
+  "train_parquet_sha256": "9df1072cd3f947e2d1bbeeb154fdc96ab58911e63f6a74b676719150bf5cac7f",
+  "test_parquet_sha256": "0e83e093cc872730cdce0ae86a3f7cf0192ef321542b667c94666d32f9e20c0d",
+  "established_test_labels_sha256": "d10254c2602584d36d1470593436da83472b6e3963124d893df171e31c1ca52b",
+  "fit_count": 10080,
+  "validation_count": 2520,
+  "train_rows": 12600,
+  "test_rows": 5400,
+  "test_source_labels": "all placeholder zero; ignored",
+  "test_label_source": "existing model-assisted visual annotation CSV",
+  "test_mode_counts": {
+    "RGB": 5400
+  },
+  "test_width_range": [
+    84,
+    467
+  ],
+  "test_height_range": [
+    84,
+    318
+  ],
+  "test_corrupt_count": 0,
+  "test_exact_duplicate_extra_images": 16,
+  "test_near_group_merges": 6,
+  "test_exact_train_overlaps": 98,
+  "test_exact_or_near_train_overlaps": 131
+}

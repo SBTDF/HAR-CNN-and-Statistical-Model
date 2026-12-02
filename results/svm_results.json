@@ -1,0 +1,29 @@
+{
+  "selected_C": 0.01,
+  "validation": {
+    "n": 2520,
+    "accuracy": 0.251984126984127,
+    "macro_f1": 0.2479942997295686
+  },
+  "test_full": {
+    "n": 5400,
+    "accuracy": 0.2544444444444444,
+    "macro_f1": 0.24916024769951628
+  },
+  "test_overlap_excluded": {
+    "n": 5269,
+    "accuracy": 0.247295501992788,
+    "macro_f1": 0.24231454739004976
+  },
+  "dummy_validation": {
+    "n": 2520,
+    "accuracy": 0.06666666666666667,
+    "macro_f1": 0.008333333333333333
+  },
+  "dummy_test_full": {
+    "n": 5400,
+    "accuracy": 0.06555555555555556,
+    "macro_f1": 0.008202989224887035
+  },
+  "test_label_source": "established model-assisted annotations; not independent ground truth"
+}

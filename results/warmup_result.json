@@ -1,0 +1,9 @@
+{
+  "validation": {
+    "cross_entropy": 1.2650123834609985,
+    "accuracy": 0.6253968253968254,
+    "macro_f1": 0.628390896035921
+  },
+  "trainable_parameters": 7695,
+  "checkpoint": "checkpoints/warmup.pt"
+}

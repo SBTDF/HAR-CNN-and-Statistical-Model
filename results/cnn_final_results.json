@@ -1,0 +1,47 @@
+{
+  "selected_validation_row": {
+    "experiment_id": "cnn_grid_2",
+    "stage": "layer4_finetune",
+    "stage_epoch": 8,
+    "cumulative_epoch": 11,
+    "head_lr": 0.01,
+    "backbone_lr": 0.001,
+    "weight_decay": 0.0,
+    "online_train_cross_entropy": 0.003367444648156,
+    "train_eval_cross_entropy": 0.0017954633777244,
+    "train_eval_accuracy": 1.0,
+    "validation_cross_entropy": 1.5216923183865017,
+    "validation_accuracy": 0.7345238095238096,
+    "validation_macro_f1": 0.7355615952760797,
+    "elapsed_seconds": 12.002893699998822,
+    "continued_from_checkpoint": false,
+    "device": "cuda",
+    "torch": "2.14.1+cu130"
+  },
+  "config": {
+    "experiment_id": "cnn_grid_2",
+    "head_lr": 0.01,
+    "backbone_lr": 0.001,
+    "weight_decay": 0,
+    "planned_epochs": 15
+  },
+  "selection_budget_epochs_per_configuration": 15,
+  "selected_fine_tune_epochs": 8,
+  "final_train": {
+    "n": 12600,
+    "cross_entropy": 0.0020272115907735296,
+    "accuracy": 1.0,
+    "macro_f1": 1.0
+  },
+  "test_full": {
+    "n": 5400,
+    "accuracy": 0.7516666666666667,
+    "macro_f1": 0.7494527736864782
+  },
+  "test_overlap_excluded": {
+    "n": 5269,
+    "accuracy": 0.7492882899981022,
+    "macro_f1": 0.7481339817499099
+  },
+  "test_label_source": "established model-assisted annotations; not independent ground truth"
+}
