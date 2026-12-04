@@ -16,6 +16,8 @@ required = [root / name for name in [
     "followup_augmentation.py", "followup_baseline.py", "followup_experiments.py",
     "followup_analysis.py", "followup_seed_summary.py", "followup_verify.py",
     "followup/EXPERIMENT_LOG.md", "followup/RESULTS.md", "followup/recommendation.json",
+    "essay/har_project_essay.tex", "essay/references.bib", "essay/acl.sty",
+    "essay/acl_natbib.bst", "essay/README.md",
     "annotation/README.md", "annotation/test_manual_labels.csv",
     "annotation/test_annotation_manifest.csv",
     "results/split_indices.csv", "results/split_class_counts.csv",
@@ -33,6 +35,10 @@ for pattern in ["*.md", "*.json"]:
 for pattern in ["*.csv", "*.json"]:
     files.update((root / "followup/results").glob(pattern))
 files.update((root / "followup/plots").glob("*.png"))
+paper_pdf = root / "output/pdf/har_project_essay.pdf"
+if not paper_pdf.is_file():
+    raise FileNotFoundError(paper_pdf)
+files.add(paper_pdf)
 import json
 recommendation = json.loads((root / "followup/recommendation.json").read_text(encoding="utf-8"))
 new_checkpoint = root / recommendation["selected_followup_checkpoint"]

@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+
+\title{From Hand-Crafted Gradients to Transfer Learning:\\A Controlled Study of Human Activity Recognition in Static Images}
+\author{Student Author \\
+  Human Activity Recognition Course Project}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project studies 15-class human activity recognition from single images using two complementary model families: a Histogram of Oriented Gradients (HOG) representation with a regularized linear support vector machine, and an ImageNet-pretrained ResNet-18 whose final residual block is fine-tuned. The labeled training partition contains 12,600 balanced images; a duplicate-group-aware, stratified split provides 10,080 fitting and 2,520 validation examples. A most-frequent-class classifier anchors the comparison. On the shared validation set, the dummy, HOG-SVM, pretrained head warm-up, and original fine-tuned CNN obtain accuracy of 6.67\%, 25.20\%, 62.54\%, and 73.45\%, respectively. A validation-only follow-up tests crop-and-flip augmentation, learning-rate reduction, weight decay, and classifier dropout. Its strongest seed-42 candidate reaches 76.90\% accuracy and 76.98\% macro-F1, compared with 73.45\% and 73.56\% for the original CNN. This gain is promising but unreplicated: thermal slowdown interrupted another candidate and prevented the planned matched-seed repeats. The supplied test labels are placeholders; historical scores against a separate, model-assisted manual annotation are therefore reported only as annotation agreement, not independently verified accuracy. The study documents the pipeline, measured results, and limits needed to interpret them.
+\end{abstract}
+
+\section{Introduction}
+
+Recognizing an activity from a photograph is a deceptively difficult classification problem. A still image has no motion trajectory, so a model must infer an action from posture, objects, scene context, and interactions. Activities such as cycling or eating may have distinctive objects, while texting, calling, and listening to music can share poses and differ mainly in a small device or a partially visible hand. A useful project therefore compares models with different inductive biases and checks whether their gains persist beyond the fitting examples.
+
+This work uses the Bingsu Human Action Recognition collection \citep{bingsu2022human}, which supplies 12,600 labeled training photographs across 15 activity classes and 5,400 competition-test photographs. The training classes are balanced at 840 images each. The competition test labels are all encoded as class zero placeholders and cannot serve as ground truth. The project instead selects models on a fixed, group-aware split of the labeled training images. A separate file contains best-effort human labels for the original test photographs, but those labels are partly model-assisted and have not been independently adjudicated. We treat scores against that file as agreement with a provisional reference only.
+
+The central question is whether learned visual representations provide a practical advantage over manually specified gradient features for this task. We first compare a most-frequent-class dummy, HOG with a linear support vector machine (SVM), a pretrained ResNet-18 head warm-up, and a CNN that fine-tunes the last residual block. We then conduct controlled validation-only experiments to study generalization. Mild image augmentation is implemented by recomputing frozen early-layer features from freshly transformed images rather than reusing a fixed feature cache that cannot encode new crops. Subsequent experiments vary a single regularization or optimization factor at a time where practical.
+
+The project makes three contributions. First, it records a reproducible audit and split that keep detected exact and near-duplicate training images in the same partition. Second, it implements and compares a hand-crafted statistical baseline with transfer learning under a shared validation protocol. Third, it reports a sequential CNN follow-up, including negative results, a resource-interrupted run, and the uncertainty caused by selecting among many settings on one validation set. The best observed validation candidate is not promoted to the final full-data model because it lacks matched-seed confirmation.
+
+\section{Related Work}
+
+Histogram of Oriented Gradients represents an image by local distributions of edge directions, with normalization over overlapping spatial blocks. Dalal and Triggs introduced this construction for human detection and demonstrated the value of locally normalized gradient descriptors paired with a linear classifier \citep{dalal2005hog}. HOG offers a useful, inspectable baseline: gradients capture contours and coarse pose while avoiding the cost of end-to-end feature learning. Its limitation is equally relevant here. A fixed 64 by 64 grayscale descriptor discards much color and scene detail, and a linear decision rule cannot build a hierarchy of object and context features. The project therefore uses HOG as a statistical comparison rather than assuming it is sufficient for every activity.
+
+Residual networks address optimization challenges in deep convolutional models by learning residual functions that add to their input representations \citep{he2016resnet}. The 18-layer network used here starts from weights trained on ImageNet, a large-scale object recognition dataset \citep{deng2009imagenet}. Transfer learning is a reasonable choice for a modest image collection: early and intermediate filters encode reusable visual patterns, while later layers can be adapted to the target labels. The experiment deliberately limits updates to ResNet-18's final residual block and the task-specific classifier. This reduces training cost and makes the comparison tractable on a laptop GPU, although it also limits how much the representation can adapt.
+
+Evaluation design matters as much as architecture. Accuracy gives the fraction of correct labels, whereas macro-F1 averages the per-class F1 values and gives every class equal weight. Reporting both is valuable even in a balanced dataset because confusion patterns and class-specific difficulty remain hidden by a single aggregate score \citep{sokolova2009measures}. Group-aware splitting also matters when visually repeated photographs occur: a near duplicate in both fitting and validation partitions can make generalization look better than it is. The experiments use detected duplicate groups to avoid this direct leakage route. Finally, repeated hyperparameter selection on one validation set can adapt decisions to that set. This study reports its sequential search and does not interpret the best of many validation results as an unbiased estimate of future performance.
+
+\section{System Design}
+
+\subsection{Dataset inspection and label protocol}
+
+The training audit decodes every source image and records dimensions, color mode, image hashes, and perceptual hashes. All 12,600 training rows decoded successfully and were RGB. Image widths ranged from 84 to 478 pixels, heights from 84 to 318 pixels, and 542 distinct width-height combinations occurred. This variation motivates deterministic resizing before feature extraction. The audit found 111 extra copies under exact byte hashing and 38 additional near-duplicate merges under perceptual-hash comparison, resulting in 145 connected duplicate groups. No connected group mixed class labels, and the largest group contained three images. These counts describe the detector's output; perceptual hashing does not guarantee discovery of every photograph of the same person or scene.
+
+The source test partition contains 5,400 images, but its numeric labels are placeholder zeros. They are ignored. A separate project annotation CSV provides a provisional reference: 25 images were first labeled without model suggestions, and the remaining 5,375 were labeled with suggestions from a model-assisted visual review. The review corrected 1,251 suggestions and marked 486 final labels as uncertain. It had no second independent annotator. In consequence, these annotations are useful for qualitative checking and a limited historical agreement calculation, but they should not be described as verified ground truth. The ResNet-family model was involved in generating suggestions, so its agreement with this reference may be optimistic.
+
+\subsection{Split and duplicate control}
+
+The 12,600 labeled training images are divided into 10,080 fitting examples and 2,520 validation examples. The split uses five-fold stratified group splitting with seed 42, assigning one fold to validation. Each class contributes 672 fitting images and 168 validation images. Exact and detected near-duplicate groups stay together. This is an 80/20 fitting-validation division within the labeled training partition; the supplied test partition is a separate source split and is not subdivided for model selection. All model families use the same saved indices, making their validation comparisons paired at the example level.
+
+The project also detects exact and near train-test overlaps. It found 131 test images with an exact or near match in the labeled training set. The historical test table reports both all 5,400 annotations and an overlap-screened subset of 5,269. The overlap-screened score is supplementary and does not repair the uncertainty in the manual labels. No test-image result was used to select the follow-up candidates.
+
+\subsection{Statistical baseline: HOG and linear SVM}
+
+Each HOG input is EXIF-corrected, converted to RGB, resized to 64 by 64, and converted to grayscale. The descriptor uses nine orientation bins, 8 by 8 pixel cells, 2 by 2 cell blocks, and L2-Hys normalization. With seven overlapping block positions in each direction, this produces 1,764 values per image. The feature vector summarizes local edge strength and orientation while retaining a coarse spatial layout.
+
+The classifier pipeline standardizes each feature using statistics fitted on fitting data and trains a one-versus-rest linear SVM through an SGD classifier with hinge loss and L2 penalty. The regularization search evaluates $C \in \{0.01,0.1,1,10\}$ against validation macro-F1, with accuracy as a secondary measure. The selected value is $C=0.01$. In the implemented SGD parameterization, the penalty coefficient is mapped to $\alpha=1/(C n)$ for the relevant fitting count $n$. This makes smaller $C$ correspond to stronger regularization. The model predicts from fixed image descriptors, so it cannot change what visual information is encoded by HOG.
+
+A most-frequent-class dummy classifier is included to set a low-effort reference point. Because each of the 15 classes is equally represented in fitting data, the dummy predicts one class and obtains 6.67\% validation accuracy. Macro-F1 is lower because its recall for fourteen classes is zero. The dummy is not intended as a useful activity recognizer; it checks that reported model gains exceed a trivial prediction rule.
+
+\subsection{Transfer-learning CNN}
+
+The second primary model is ResNet-18 initialized with ImageNet-1K V1 weights. Its deterministic evaluation transform follows the pretrained weights' specification: resize the shorter side to 256, center-crop to 224 by 224, scale pixels to $[0,1]$, then normalize channels using means $(0.485,0.456,0.406)$ and standard deviations $(0.229,0.224,0.225)$ \citep{torchvision2026}. The original comparison has no stochastic image augmentation. A new fully connected layer maps the pretrained representation to 15 activity scores.
+
+Training occurs in two stages. First, the backbone is frozen and the new classifier is warmed up for three epochs. Second, four configurations fine-tune ResNet's final block (layer4) and the classifier for 15 epochs each. Head learning rates are 0.001 or 0.01; layer4 uses one tenth of its paired head rate. Weight decay is either zero or 0.0001. All configurations start from the same warm-up checkpoint. Momentum SGD uses batch size 32 and momentum 0.9. Batch-normalization running statistics are held at their pretrained values, while trainable layer4 parameters and the head receive gradients. The chosen checkpoint maximizes validation macro-F1, with lower validation cross-entropy and then earlier epoch as tie-breakers. The selected original configuration uses head learning rate 0.01, layer4 rate 0.001, and no weight decay; its best epoch is 8.
+
+\subsection{Controlled generalization follow-up}
+
+The follow-up begins with mild training-only augmentation: a 256-pixel resize and center crop, a random 224-pixel crop, and a horizontal flip with probability 0.5. Validation continues to use deterministic pretrained preprocessing. Because fresh crops alter early-layer activations, each augmented fitting batch passes through the frozen early ResNet layers before layer4 and the classifier are updated. Deterministic cached features remain valid for fit and validation evaluation only. This distinction avoids training repeatedly on a fixed feature tensor while claiming to augment the source image.
+
+The first experiments isolate horizontal flipping, cropping, and their combination. Later settings add a validation-plateau learning-rate schedule, weight decay of 0.001, and dropout before the output layer. The optimizer starts with head and layer4 rates of 0.01 and 0.001; the scheduler halves both rates after a plateau. When dropout is evaluated, it is disabled on both fit and validation partitions. Every planned candidate has a maximum of 25 epochs and stops after five epochs without macro-F1 improvement. Checkpoints are ranked by validation macro-F1, then validation cross-entropy, then earlier epoch.
+
+Nine new candidates completed; one more was interrupted after epoch 11. The strongest completed seed-42 setting combines crop and flip augmentation, plateau scheduling, dropout 0.5, and weight decay 0.001. It ran for 22 epochs and selected epoch 17. Seeds 43 and 44 were not run because sustained GPU heating and slowdown made the planned repeat budget impractical. The follow-up is therefore a sequential single-seed validation study, not a replicated confirmation.
+
+\section{Evaluation}
+
+\subsection{Metrics and primary comparison}
+
+Accuracy is the proportion of correctly classified images. For each class $k$, precision and recall define its F1 score; macro-F1 averages those scores equally:
+\begin{equation}
+\mathrm{MacroF1}=\frac{1}{K}\sum_{k=1}^{K}
+\frac{2P_kR_k}{P_k+R_k},
+\end{equation}
+where a zero-denominator class contributes zero under the implementation's metric convention. Macro-F1 is the selection metric because it prevents strong performance on common or easy classes from dominating the single summary score. Cross-entropy is additionally reported for CNN checkpoints to expose changes in probabilistic confidence; it is not directly available for the hinge-loss SVM.
+
+Table~\ref{tab:primary} summarizes the measured validation comparison on the same 2,520 examples. The dummy reaches only 6.67\% accuracy and 0.0083 macro-F1. HOG-SVM raises both metrics to about 25\%, demonstrating useful edge information but leaving substantial room for a learned image representation. The pretrained head warm-up reaches 62.54\% accuracy and 62.84\% macro-F1 before the last block is fine-tuned. Fine-tuning raises these to 73.45\% and 73.56\%. Thus the largest primary gain comes from adapting high-level features to the target classes, although the contrast is not a pure architecture ablation: the head warm-up and fine-tuned models differ in trainable parameters and optimization stage.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Model & Accuracy & Macro-F1 & Val. CE \\
+\midrule
+Most-frequent dummy & 0.0667 & 0.0083 & -- \\
+HOG + linear SVM & 0.2520 & 0.2480 & -- \\
+ResNet-18 head warm-up & 0.6254 & 0.6284 & -- \\
+ResNet-18 layer4 fine-tuned & 0.7345 & 0.7356 & 1.5217 \\
+Follow-up candidate & \textbf{0.7690} & \textbf{0.7698} & \textbf{0.8992} \\
+\bottomrule
+\end{tabular}
+}%
+\caption{Validation results on the shared internal validation partition ($n=2{,}520$). CE is ordinary cross-entropy; it is not reported for the dummy or hinge-loss SVM. The follow-up row is the best completed seed-42 validation candidate, selected after multiple experiments.}
+\label{tab:primary}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../plots/model_validation_comparison.png}
+\caption{Accuracy and macro-F1 for the primary models on the shared validation set. The follow-up candidate is not shown in this original-comparison figure.}
+\label{fig:primary}
+\end{figure}
+
+\subsection{Hyperparameter and regularization results}
+
+The original four-setting CNN search selects the higher head rate of 0.01; the lower-rate settings reach validation macro-F1 near 0.70, while configurations 2 and 3 are near 0.736. Adding weight decay 0.0001 to configuration 2 changes the score only slightly, from 0.7356 to 0.7354. The HOG-SVM's best validation macro-F1 occurs at the strongest tested regularization, $C=0.01$, and decreases as $C$ increases to 10. These results motivate treating representation and regularization as empirical choices rather than assuming that weaker penalties or a larger learning rate are always preferable.
+
+The follow-up table below records selected candidates from the sequential search. Flip alone and crop alone each underperform the combined transform. A no-augmentation 25-epoch control stops at epoch 13 and does not reproduce the combined transform's gain, so the seed-42 result cannot be explained simply by giving all runs a longer epoch cap. Reducing the learning rate of layer4 to 0.0003 lowers fitting performance and the fit-validation gap, but validation macro-F1 also falls to 0.7425; a smaller gap caused by worse validation classification is not counted as an improvement.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Setting (seed 42) & Best ep. & Acc. & Macro-F1 & CE \\
+\midrule
+Original CNN & 8/15 & 0.7345 & 0.7356 & 1.5217 \\
+No augmentation, longer cap & 8/13 & 0.7294 & 0.7298 & 1.5396 \\
+Crop + flip & 23/25 & 0.7448 & 0.7460 & 1.3655 \\
+Crop + flip + schedule & 21/25 & 0.7492 & 0.7508 & 1.3781 \\
+Schedule + dropout 0.2 + WD & 24/25 & 0.7619 & 0.7629 & 1.1127 \\
+Schedule + dropout 0.5 + WD & 17/22 & \textbf{0.7690} & \textbf{0.7698} & \textbf{0.8992} \\
+\bottomrule
+\end{tabular}
+\caption{Selected validation results from the controlled follow-up. WD denotes weight decay $0.001$. The denominator after the slash is the number of completed epochs, not an estimate of an ideal training duration.}
+\label{tab:followup}
+\end{table*}
+
+The dropout-0.2 setting plus weight decay 0.001 reaches macro-F1 0.7629 at epoch 24. Raising dropout to 0.5 while keeping other factors fixed increases the best score by 0.0069, accuracy by 0.71 percentage points, and decreases validation cross-entropy by 0.2135. Its best fitting accuracy is 96.59\%, compared with 100\% for the original checkpoint; its fit-validation accuracy gap is 19.68 percentage points rather than 26.55. These simultaneous changes are more persuasive than a gap reduction by itself, but they are still one seed's selected validation scores.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{../followup/plots/original_vs_candidate_learning_curves.png}
+\caption{Validation macro-F1, accuracy, and ordinary cross-entropy across epochs for the original CNN setting and the strongest completed seed-42 follow-up. The candidate's macro-F1 peaks at epoch 17; its final selected run stops at epoch 22 after five epochs without a new best. The noisy validation curve makes the checkpoint-selection rule consequential.}
+\label{fig:curves}
+\end{figure*}
+
+\subsection{Class-level behavior and error analysis}
+
+Relative to the original CNN checkpoint, the selected candidate improves validation F1 in 14 of 15 classes. The largest increases are calling (+0.0671), laughing (+0.0542), and using-laptop (+0.0503). Cycling decreases slightly (-0.0050), from an already high original F1 near 0.961. This uneven pattern is consistent with regularization helping several difficult classes while occasionally changing an easy class's boundary. It does not establish that the improvements will repeat on new images.
+
+The original validation results also show why a single accuracy figure is incomplete. Cycling is recognized more reliably than several device-related or posture classes. Calling, texting, and listening-to-music share visual cues such as a hand near the face or an object near the head. HOG's loss of color and fine object detail contributes to its weak overall score, while the CNN can exploit object and scene features. Yet both systems classify a static frame; neither observes the temporal transitions that often distinguish a true action from a similar pose. Figure~\ref{fig:confusion} shows the selected candidate's validation confusion matrix. Its strong diagonal coexists with residual cross-class errors.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../followup/plots/mild_combo_dropout05_42_validation_confusion.png}
+\caption{Confusion matrix for the strongest completed follow-up checkpoint on 2,520 validation images. Rows are original training labels and columns are predictions.}
+\label{fig:confusion}
+\end{figure}
+
+\subsection{Historical test-annotation agreement}
+
+For completeness, the original full-data CNN checkpoint has a historical agreement score of 75.17\% accuracy and 74.95\% macro-F1 against all 5,400 project annotations. The HOG-SVM agreement is 25.44\% and 24.92\%. When the 131 detected exact-or-near train/test matches are excluded, CNN agreement on 5,269 annotations is 74.93\% accuracy and 74.81\% macro-F1. These figures are not independently verified test accuracy: the source test label column consists of placeholders, and the replacement annotation file has uncertain, partly model-assisted provenance. The validation results above, rather than these historical agreement scores, support the follow-up model-selection claims. No new follow-up candidate was evaluated on test images.
+
+\subsection{Limitations and resources}
+
+Repeatedly choosing among nine candidates on the same validation partition can overfit the selection criterion even when every individual training step is properly isolated. The 0.002 improvement threshold was a stopping heuristic, not a significance test. Since seeds 43 and 44 were not run, the project cannot report mean or standard deviation across seeds. The selected validation checkpoint is therefore evidence for a promising experiment, not a stable estimate of expected performance. Its nearly perfect fitting accuracy and 19.68-point gap also indicate that overfitting remains.
+
+The interrupted tenth candidate removed weight decay from the dropout-0.5 setting. It stopped after 11 epochs with an interim best macro-F1 of 0.7469 at epoch 8 and cannot be ranked as a completed 25-epoch experiment. GPU temperature remained around 87--88 degrees Celsius while epoch time grew from roughly 42 seconds early in the run to 486 seconds at epoch 11. This slowdown prevented the planned repeats. The recorded environment was Windows 11, Python 3.13.5, PyTorch 2.14.1+cu130, Torchvision 0.29.1+cu130, scikit-learn 1.8.0, and an NVIDIA GeForce RTX 3050 Laptop GPU. The total of 8,095.8 logged seconds for the scheduled candidate includes an execution-host pause and should not be interpreted as active training time.
+
+Other limitations follow from the dataset and model design. The train/test overlap screen uses exact hashes and perceptual hashes, which can miss semantically related photographs. Human action labels can be subjective for ambiguous images. The model sees RGB images rather than video, and only layer4 is trainable in the current CNN search. Unfreezing additional layers, cross-seed confirmation, an independently labeled test set, and temporal video models are reasonable future work, but none is claimed as completed here.
+
+\section{Conclusion}
+
+This project implements an end-to-end image-classification comparison for human activity recognition. The HOG plus linear SVM improves on a trivial dummy, while ImageNet-pretrained ResNet-18 substantially improves on both the dummy and the statistical baseline. Fine-tuning layer4 raises validation accuracy from 62.54\% after head warm-up to 73.45\% in the original selected CNN configuration. A later sequence of validation-only experiments finds a seed-42 candidate with crop-and-flip augmentation, a plateau schedule, dropout 0.5, and weight decay 0.001. It reaches 76.90\% accuracy and 76.98\% macro-F1 at epoch 17, with lower cross-entropy and a smaller fitting gap than the original setting.
+
+The evidence supports further investigation, not replacing the original full-data model yet. The best candidate was selected after many comparisons on one validation set, matched seeds were prevented by a documented hardware slowdown, and no new test evaluation was performed. The project's final recommendation is therefore to retain the established final CNN until the candidate is repeated, refit using the full labeled training set, and assessed with a more independent label reference. This conclusion preserves both the measured validation gain and the uncertainty around it.
+
+\section*{AI Assistance Disclosure}
+This paper draft was prepared with AI assistance from OpenAI Codex using the project code, reports, saved metrics, and figures. The experiment descriptions and numerical results are drawn from recorded project artifacts; the student should review the text and follow course rules for AI disclosure before submission.
+
+\bibliography{references}
+
+\end{document}

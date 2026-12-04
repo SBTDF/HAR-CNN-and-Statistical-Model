@@ -43,8 +43,11 @@ The scripts save the shared group-aware split, trained baseline outputs, metrics
 | `results/`, `plots/` | Saved metrics, split indices, and figures used in the reports |
 | `followup/` | Validation-only CNN experiments, their logs, plots, and follow-up report |
 | `annotation/` | Best-effort labels and provenance for the source test images |
+| `essay/`, `output/pdf/` | ACL-style LaTeX research essay source, bibliography, and compiled PDF |
 | `data/`, `checkpoints/` | Local downloads and model states; ignored by Git and regenerated as needed |
 | `README.md`, `TRAINING_RESULTS.md`, `IMPLEMENTATION_EXPLANATION.md` | Setup, measured outcomes, and implementation explanation |
+
+The project includes a six-page-content research essay (references excluded) at [`output/pdf/har_project_essay.pdf`](output/pdf/har_project_essay.pdf). Its LaTeX source, bibliography, official ACL style files, and build instructions are in [`essay/`](essay/README.md). Replace the author placeholder in the source before submission.
 
 ## Data and labels
 

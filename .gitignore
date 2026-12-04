@@ -16,6 +16,7 @@ followup/checkpoints/*.pt
 # Large generated feature caches and temporary downloads
 results/*.npy
 *.part
+tmp/
 
 # Packaged deliverable is generated from tracked source and results
 HAR_CNN_and_Statistical_Model.zip
